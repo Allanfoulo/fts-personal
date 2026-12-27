@@ -29,9 +29,9 @@ The Convex CLI links a development deployment, deploys the backend and writes `.
 - **Accounts and goals:** multiple account types, credit liabilities, transfer-backed savings contributions and goal progress.
 - **Bills:** recurring commitments with payment tracking and duplicate expense protection.
 - **Money Map:** category breakdown, income versus spending, trend and a user-triggered insight selected by GPT-5.6 Luna through a Convex action and OpenRouter. Calculated wording remains available if the model cannot be reached.
-- **Settings:** profile, formatting, theme, privacy, categories, password change, JSON backup and workspace reset.
+- **Settings:** first name, surname and preferred greeting name; formatting, theme, privacy, categories, sign-in details, password change, JSON backup and workspace reset.
 
-Username/password accounts remain supported. New email/password accounts use Resend for address validation and password recovery. Email recovery applies only to email accounts. The two methods create separate accounts; use JSON backup and restore to move a workspace between them.
+Username/password accounts remain supported and can change their username after confirming the current password. Email/password accounts use Resend for address validation, verified email changes and password recovery. Email recovery applies only to email accounts. The two methods create separate accounts; use JSON backup and restore to move a workspace between them.
 
 ## Financial rules
 

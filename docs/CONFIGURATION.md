@@ -33,7 +33,7 @@ The first two commands prompt for values. Use your own verified sender when runn
 
 The sign-in screen offers username/password and email/password. Existing username accounts remain separate from new email accounts. Only email accounts can receive a reset link; username accounts can change their password while signed in. To move records to a different account, export a JSON backup in Settings and restore it after signing into the destination account.
 
-Email sign-up requires opening the verification link in the same browser where sign-up started. Recovery works the same way. The link routes are `/validate-email` and `/reset-password`. The frontend host must serve the app's `index.html` for these paths.
+Email sign-up requires opening the verification link in the same browser where sign-up started. Recovery works the same way. A signed-in email account can request an address change in Settings after entering its current password; the new address becomes the login only after its verification link is opened in the same browser while signed in. Username accounts can change their login name in Settings after confirming their current password. Personal first name, surname and preferred greeting name live in the workspace and are separate from the sign-in identifier. The link routes are `/validate-email`, `/reset-password` and `/confirm-email-change`. The frontend host must serve the app's `index.html` for these paths.
 
 ## Money Map insight
 

@@ -10,7 +10,7 @@
     "convex:dev": "convex dev",
     "typecheck:convex": "tsc -p convex/tsconfig.json --noEmit && tsc -p tsconfig.convex.json --noEmit",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --experimental-strip-types --test src/finance.test.ts src/domain/insightSummary.test.ts",
+    "test": "node --experimental-strip-types --test src/finance.test.ts src/domain/insightSummary.test.ts src/domain/profile.test.ts",
     "test:browser": "node scripts/check-app.mjs"
   },
   "dependencies": {

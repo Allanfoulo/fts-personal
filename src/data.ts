@@ -144,6 +144,7 @@ export function createDemo(): Database {
     version: 1,
     preferences: {
       name: "Allan",
+      firstName: "Allan",
       currency: "ZAR",
       theme: "light",
       privacy: false,

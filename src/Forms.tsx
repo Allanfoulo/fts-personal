@@ -10,6 +10,7 @@ import type {
 } from "./data";
 import { categories, createDemo, uid } from "./data";
 import { minor, money } from "./finance";
+import { profileDetails } from "./domain/profile";
 import { accountIcons, BadgeIcon, Icon } from "./ui";
 
 export type Modal = { kind: string; item?: unknown };
@@ -109,7 +110,8 @@ export function FormSheet({
     budget: item ? "Edit category budget" : "Add category budget",
     bill: item ? "Edit recurring bill" : "Add recurring bill",
     payBill: "Record a bill payment",
-    profile: "Your profile",
+    profile: "Personal details",
+    moneyPreferences: "Currency & income",
     cycle: "Your budget cycle",
     limit: "Your monthly limit",
     category: item ? "Edit category" : "Add a category",
@@ -412,18 +414,30 @@ export function FormSheet({
         });
         success("Recurring payment saved.");
       } else if (kind === "profile") {
+        const firstName = get("firstName");
+        const lastName = get("lastName");
+        const preferredName = get("preferredName");
+        if (!firstName || [firstName, lastName, preferredName].some(value => value.length > 80))
+          throw new Error("Enter a first name of up to 80 characters.");
+        update((d) => {
+          d.preferences.firstName = firstName;
+          d.preferences.lastName = lastName;
+          d.preferences.preferredName = preferredName;
+          d.preferences.name = [firstName, lastName].filter(Boolean).join(" ");
+        });
+        success("Personal details updated.");
+      } else if (kind === "moneyPreferences") {
         const income = minor(get("income"));
         if (!Number.isFinite(income))
           throw new Error("Enter a valid monthly income estimate.");
         update((d) => {
-          d.preferences.name = get("name");
           d.preferences.currency = get(
             "currency",
           ) as Database["preferences"]["currency"];
           d.preferences.incomeEstimate = income;
           d.preferences.numberFormat = get("numberFormat") as "en-GB" | "en-ZA";
         });
-        success("Profile updated. Amounts stay in their original currencies.");
+        success("Money preferences updated. Amounts stay in their original currencies.");
       } else if (kind === "cycle") {
         update((d) => {
           d.preferences.cycleDay = Number(get("cycleDay"));
@@ -463,6 +477,10 @@ export function FormSheet({
         });
         success("Category saved.");
       } else if (kind === "onboarding") {
+        const firstName = get("firstName");
+        const lastName = get("lastName");
+        if (!firstName || firstName.length > 80 || lastName.length > 80)
+          throw new Error("Enter a first name of up to 80 characters.");
         const opening = minor(get("openingBalance"));
         const income = minor(get("income"));
         const budget = positive("budget", "Monthly limit");
@@ -484,7 +502,10 @@ export function FormSheet({
         fresh.bills = [];
         fresh.preferences = {
           ...fresh.preferences,
-          name: get("name"),
+          name: [firstName, lastName].filter(Boolean).join(" "),
+          firstName,
+          lastName,
+          preferredName: "",
           currency: get("currency") as Account["currency"],
           incomeEstimate: income,
           cycleDay: Number(get("cycleDay")),
@@ -1091,7 +1112,16 @@ export function FormSheet({
             )}
             {kind === "profile" && (
               <>
-                {text("name", "Your name", db.preferences.name)}
+                <div className="form-two profile-name-fields">
+                  {field("First name", <input name="firstName" autoComplete="given-name" defaultValue={profileDetails(db.preferences).firstName} maxLength={80} required />)}
+                  {field("Surname", <input name="lastName" autoComplete="family-name" defaultValue={profileDetails(db.preferences).lastName} maxLength={80} />)}
+                </div>
+                {field("Preferred name (optional)", <input name="preferredName" defaultValue={profileDetails(db.preferences).preferredName} maxLength={80} />)}
+                <p className="form-help">Your preferred name appears in the Home greeting. Your full name stays in your profile.</p>
+              </>
+            )}
+            {kind === "moneyPreferences" && (
+              <>
                 {field(
                   "Display currency",
                   <select
@@ -1204,7 +1234,10 @@ export function FormSheet({
                   records. Download a backup from Settings first if you want to
                   keep them.
                 </div>
-                {text("name", "Your name", db.preferences.name)}
+                <div className="form-two profile-name-fields">
+                  {field("First name", <input name="firstName" autoComplete="given-name" defaultValue={db.preferences.demo && db.preferences.name === "Allan" ? "" : profileDetails(db.preferences).firstName} maxLength={80} required />)}
+                  {field("Surname", <input name="lastName" autoComplete="family-name" defaultValue={db.preferences.demo && db.preferences.name === "Allan" ? "" : profileDetails(db.preferences).lastName} maxLength={80} />)}
+                </div>
                 <div className="form-two">
                   {field(
                     "Currency",

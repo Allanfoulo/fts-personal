@@ -16,6 +16,7 @@ import {
 } from "./finance";
 import { accountIcons, BadgeIcon, Empty, Icon, Progress } from "./ui";
 import { FormSheet, type Modal } from "./Forms";
+import { homeGreeting, profileDetails, profileFullName } from "./domain/profile";
 
 const repository = new LocalRepository();
 const mainNav = [
@@ -120,6 +121,8 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
   };
   const currency = db.preferences.currency,
     month = db.preferences.month;
+  const fullName = profileFullName(db.preferences);
+  const avatarLetter = profileDetails(db.preferences).firstName.slice(0, 1).toUpperCase() || "P";
   const fmt = (n: number, decimals = true) =>
     db.preferences.privacy
       ? "••••••"
@@ -416,10 +419,10 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
             onClick={() => setModal({ kind: "profile" })}
           >
             <span className="avatar">
-              {db.preferences.name.slice(0, 1).toUpperCase()}
+              {avatarLetter}
             </span>
             <span>
-              <strong>{db.preferences.name}</strong>
+              <strong>{fullName || "Add your name"}</strong>
               <small>Personal workspace</small>
             </span>
             <Icon name="ChevronsUpDown" size={16} />
@@ -478,7 +481,7 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
               aria-label="Manage profile"
               onClick={() => setModal({ kind: "profile" })}
             >
-              {db.preferences.name.slice(0, 1).toUpperCase()}
+              {avatarLetter}
             </button>
           </div>
         </header>
@@ -499,7 +502,7 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
               </div>
               <h1>
                 {page === "home"
-                  ? `Good morning, ${db.preferences.name}`
+                  ? homeGreeting(db.preferences, new Date().getHours())
                   : titles[page]}
                 {page === "home" && <span className="greeting-dot">.</span>}
               </h1>
@@ -519,6 +522,11 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
                   )[page]
                 }
               </p>
+              {page === "home" && !fullName && (
+                <button className="text-button" onClick={() => setModal({ kind: "profile" })}>
+                  Add your name to this workspace
+                </button>
+              )}
             </div>
             <div className="heading-actions">
               {["home", "transactions", "budgets", "insights"].includes(
@@ -1408,18 +1416,26 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
             <>
               <div className="settings-grid">
                 <section className="panel settings-section">
-                  <h2>Your preferences</h2>
+                  <h2>Your profile & preferences</h2>
                   <button
                     className="settings-row"
                     onClick={() => setModal({ kind: "profile" })}
                   >
                     <BadgeIcon name="UserRound" />
                     <span>
-                      <strong>Profile & currency</strong>
-                      <small>
-                        {db.preferences.name} · {currency} · income{" "}
-                        {fmt(db.preferences.incomeEstimate, false)}
-                      </small>
+                      <strong>Personal details</strong>
+                      <small>{fullName || "Add your first name and surname"}</small>
+                    </span>
+                    <Icon name="ChevronRight" size={17} />
+                  </button>
+                  <button
+                    className="settings-row"
+                    onClick={() => setModal({ kind: "moneyPreferences" })}
+                  >
+                    <BadgeIcon name="Wallet" />
+                    <span>
+                      <strong>Currency & income</strong>
+                      <small>{currency} · income {fmt(db.preferences.incomeEstimate, false)}</small>
                     </span>
                     <Icon name="ChevronRight" size={17} />
                   </button>
@@ -1478,6 +1494,7 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
                     </button>
                   </div>
                 </section>
+                {accountSettings}
                 <section className="panel settings-section">
                   <h2>Your data</h2>
                   <button
@@ -1614,7 +1631,6 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
                   </button>
                   {signedIn && <button className="button secondary full" onClick={signOut}>Sign out of Convex</button>}
                 </section>
-                {accountSettings}
               </div>
             </>
           )}

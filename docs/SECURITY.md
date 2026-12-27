@@ -4,7 +4,7 @@
 
 Convex Auth manages username/password and email/password sessions. Workspace reads and writes resolve the owner from the authenticated session; the client does not send a user ID to select another person's data. The backend validates every complete workspace write and compares revisions before replacing a snapshot. Local-only mode stores data in browser local storage and has no account boundary.
 
-Username and email sign-in are separate account methods. Email verification and recovery use Resend and are available to email accounts. Username accounts have no email recovery. Passwords and recovery codes are handled by Convex Auth components, not by the application's workspace table.
+Username and email sign-in are separate account methods. Email verification, address change and recovery use Resend and are available to email accounts. Username accounts have no email recovery. Changing a username requires the current password and uses Convex Auth's rate-limited password check and unique username component. Changing an email requires the current password and a link sent to the new address; Convex Auth also notifies the old address. Passwords and recovery codes are handled by Convex Auth components, not by the application's workspace table. First name, surname and preferred greeting name are stored in the user's workspace snapshot.
 
 `RESEND_API_KEY` and `OPENROUTER_API_KEY` are Convex deployment secrets. They must never appear in a `VITE_` variable, `.env.example`, source code or a public issue. `.env.local` and build artifacts are ignored by Git.
 

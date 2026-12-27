@@ -10,7 +10,7 @@ import { api } from "../convex/_generated/api";
 import App from "./App";
 import PasswordSettings from "./PasswordSettings";
 import AiInsight from "./AiInsight";
-import { EmailEntry, ResetPassword, ValidateEmail } from "./EmailAuth";
+import { ConfirmEmailChange, EmailEntry, ResetPassword, ValidateEmail } from "./EmailAuth";
 import { createDemo, isDatabase, type Database } from "./data";
 
 function AuthScreen() {
@@ -100,6 +100,9 @@ function emptyWorkspace(): Database {
   data.contributions = [];
   data.bills = [];
   data.preferences.name = "You";
+  delete data.preferences.firstName;
+  delete data.preferences.lastName;
+  delete data.preferences.preferredName;
   data.preferences.demo = false;
   data.preferences.onboarded = false;
   return data;
@@ -162,6 +165,7 @@ function Workspace() {
 export default function CloudApp() {
   if (window.location.pathname === "/validate-email") return <ValidateEmail />;
   if (window.location.pathname === "/reset-password") return <ResetPassword />;
+  if (window.location.pathname === "/confirm-email-change") return <ConfirmEmailChange />;
   return <>
     <AuthLoading><main className="cloud-entry" role="status">Connecting securely…</main></AuthLoading>
     <Unauthenticated><AuthScreen /></Unauthenticated>

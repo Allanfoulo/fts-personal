@@ -4310,6 +4310,8 @@ main {
 .cloud-card .button { margin-top: 12px; }
 .cloud-card > .text-button { margin-top: 20px; }
 .cloud-password form { display: grid; gap: 16px; margin-top: 20px; }
+.credential-current { display: grid; gap: 5px; margin: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.credential-current strong { color: var(--ink); font-size: 15px; font-weight: 700; }
 .cloud-password form > label:not(.cloud-checkbox) { display: grid; gap: 8px; font-size: 14px; font-weight: 650; }
 .cloud-password form > label:not(.cloud-checkbox) input {
   min-height: 46px;
@@ -4325,3 +4327,6 @@ main {
 .cloud-links .text-button { margin: 0; }
 .ai-insight .button { margin-top: 18px; }
 .ai-insight > small { display: block; color: var(--muted); }
+@media (max-width: 480px) {
+  .sheet-content .profile-name-fields { grid-template-columns: 1fr; }
+}

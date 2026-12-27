@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import {
+  useCompleteChangeEmail,
   useCompletePasswordRecovery,
   useCompleteSignUpWithEmailPassword,
   useSignInWithEmailPassword,
@@ -115,6 +116,25 @@ export function ResetPassword() {
   const emailCode = new URLSearchParams(window.location.search).get("code");
   if (!emailCode) return <Card title="Incomplete link"><p>Use the full reset link from your email.</p><a href="/">Back to sign in</a></Card>;
   return <ResetPasswordCode emailCode={emailCode} />;
+}
+
+export function ConfirmEmailChange() {
+  const emailCode = new URLSearchParams(window.location.search).get("code");
+  if (!emailCode) return <Card title="Incomplete link"><p>Use the full verification link from your new email.</p><a href="/">Back to your workspace</a></Card>;
+  return <ConfirmEmailChangeCode emailCode={emailCode} />;
+}
+
+function ConfirmEmailChangeCode({ emailCode }: { emailCode: string }) {
+  const state = useCompleteChangeEmail(api.auth, { emailCode });
+  if (state.status === "loading") return <Card title="Confirming new email"><p>Checking your link…</p></Card>;
+  if (state.status === "complete") return <Card title="Email updated"><p>Your new email is now your sign-in address.</p><a href="/">Open your workspace</a></Card>;
+  const code = state.userError.error;
+  const message = code === "MISSING_SECRET" ? "Open this link in the browser where you requested the change."
+    : code === "NOT_LOGGED_IN" ? "Sign in to the account that requested this change, then open the link again."
+    : code === "WRONG_USER" ? "This link belongs to another signed-in account."
+    : code === "INVALID_CHALLENGE" || code === "INCORRECT_CODE" ? "This link expired or was already used. Request a new one in Settings."
+    : "Could not confirm the new email. Request another link in Settings.";
+  return <Card title="Could not update email"><p role="alert">{message}</p><a href="/">Back to your workspace</a></Card>;
 }
 
 function ResetPasswordCode({ emailCode }: { emailCode: string }) {

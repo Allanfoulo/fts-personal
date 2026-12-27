@@ -8,6 +8,8 @@ Keep everyday money calculations independent of authentication, browser storage 
 
 The workspace contains accounts, transactions, categories, budgets, savings goals, contributions, recurring bills and preferences. Monetary values are integer minor units. A transfer moves value between tracked accounts; it is neither income nor expenditure. A credit card balance is a liability. `src/domain/database.ts` defines the common data contract and validation. `src/finance.ts` derives totals and insights from transactions.
 
+Personal first name, surname and preferred greeting name are optional fields in the version 1 workspace preferences so existing snapshots remain readable. The legacy `name` field remains as the full-name compatibility value. Sign-in usernames, verified emails and passwords stay in Convex Auth components, outside the workspace snapshot.
+
 ## 3. Use cases
 
 The UI records, edits and removes transactions; manages budgets, accounts, goals and bills; imports or exports data; and changes preferences. `convex/workspace.ts` accepts a complete validated workspace only for the signed-in owner and only at the expected revision. `src/CloudApp.tsx` handles loading, authentication and queued writes. The existing app handles local edits and calculations.
@@ -42,6 +44,8 @@ Resend owns its durable email queue. The one-shot insight request is a user-trig
 `workspace.write` accepts `{ data: string, expectedRevision: number }`, where `data` is a JSON encoded `Database` version 1. The server validates it and returns the new revision. `workspace.read` returns `{ data, revision, updatedAt }` or `null`. Identity is taken from Convex Auth, never from a client argument. This is a temporary snapshot contract; a record-level API will need explicit commands and a migration.
 
 `insights.generate` takes no client-supplied financial data. It loads the authenticated workspace, derives an `InsightFacts` summary and asks OpenRouter to choose one of the server's fixed insight IDs. The action returns the matching server-written statement and its source. Resend and Convex Auth own the verification and recovery email contracts; the app does not store reset codes in its own tables.
+
+`account.changeUsername` resolves the signed-in owner server-side, verifies the current password through Convex Auth's rate-limited password component and updates the unique username component in one mutation. Email changes use Convex Auth's `startChangeEmail` and `completeChangeEmail` functions; the browser stores the challenge secret and the new address is used only after its emailed code is confirmed.
 
 ## 9. Refactor plan
 

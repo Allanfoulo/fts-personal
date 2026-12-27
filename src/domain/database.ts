@@ -63,6 +63,9 @@ export type Bill = {
 };
 export type Preferences = {
   name: string;
+  firstName?: string;
+  lastName?: string;
+  preferredName?: string;
   currency: Currency;
   theme: "light" | "dark" | "system";
   privacy: boolean;
@@ -93,6 +96,10 @@ export function isDatabase(d: unknown): d is Database {
     const p = v.preferences;
     const currencies = ["ZAR", "LSL", "USD", "GBP", "EUR"];
     const text = (s: unknown) => typeof s === "string" && s.length > 0;
+    const profileText = (s: unknown, required = false) =>
+      s === undefined ||
+      (typeof s === "string" && s.length <= 80 &&
+        s === s.trim() && (!required || s.length > 0));
     const nonnegative = (n: unknown) =>
       Number.isSafeInteger(n) && Number(n) >= 0;
     const positive = (n: unknown) => Number.isSafeInteger(n) && Number(n) > 0;
@@ -113,6 +120,9 @@ export function isDatabase(d: unknown): d is Database {
       v.version !== 1 ||
       !p ||
       !text(p.name) ||
+      !profileText(p.firstName, true) ||
+      !profileText(p.lastName) ||
+      !profileText(p.preferredName) ||
       !currencies.includes(p.currency) ||
       !["light", "dark", "system"].includes(p.theme) ||
       typeof p.privacy !== "boolean" ||
