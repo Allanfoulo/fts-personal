@@ -1,0 +1,27 @@
+# Security and data handling
+
+## Accounts and storage
+
+Convex Auth manages username/password and email/password sessions. Workspace reads and writes resolve the owner from the authenticated session; the client does not send a user ID to select another person's data. The backend validates every complete workspace write and compares revisions before replacing a snapshot. Local-only mode stores data in browser local storage and has no account boundary.
+
+Username and email sign-in are separate account methods. Email verification and recovery use Resend and are available to email accounts. Username accounts have no email recovery. Passwords and recovery codes are handled by Convex Auth components, not by the application's workspace table.
+
+`RESEND_API_KEY` and `OPENROUTER_API_KEY` are Convex deployment secrets. They must never appear in a `VITE_` variable, `.env.example`, source code or a public issue. `.env.local` and build artifacts are ignored by Git.
+
+## Financial records
+
+The app manually tracks records; it does not connect to banks. Amounts are integer minor units. Totals are calculated from transactions and isolated by currency. Transfers are excluded from income and expenditure. The privacy toggle hides figures on screen and suppresses model calls; it is not encryption or an access control boundary.
+
+CSV and JSON exports are unencrypted files. Store or share them with the same care as a bank statement. The demonstration workspace is fictional and labelled as such.
+
+## AI insight boundary
+
+The optional insight action reads the authenticated workspace on the server. It sends OpenRouter only category names, trend flags, near-limit category names, a bill-due flag and a set of fixed statement choices. It does not send transaction descriptions, account names or exact amounts. The model returns a choice ID; the backend validates that ID and returns a server-written statement. Failed or unavailable model calls fall back to a calculated statement. A 30-second per-account limit restricts repeated calls.
+
+## Email links and offline cache
+
+Email validation and password reset links contain one-time codes. They must be opened in the same browser that started the challenge. The service worker excludes those URLs and any URL with a `code` query parameter from its cache, and clears its previous cache version on activation. Do not log, forward or paste reset links into support tickets.
+
+## Known limits
+
+The snapshot backend supports one user per workspace and has no household sharing or bank ingestion. It has a 900,000-character write limit and can surface save conflicts during simultaneous editing. The app has no independent audit log or financial advice engine. Review the [deployment guide](DEPLOYMENT.md) before publishing a production instance.
