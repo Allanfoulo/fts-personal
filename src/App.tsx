@@ -1430,6 +1430,21 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
                   </button>
                   <button
                     className="settings-row"
+                    onClick={() => navigate("accounts")}
+                  >
+                    <BadgeIcon name="Wallet" />
+                    <span>
+                      <strong>Accounts & cash wallets</strong>
+                      <small>
+                        {db.accounts.length}{" "}
+                        {db.accounts.length === 1 ? "account" : "accounts"} ·
+                        Add or edit where your money is held
+                      </small>
+                    </span>
+                    <Icon name="ChevronRight" size={17} />
+                  </button>
+                  <button
+                    className="settings-row"
                     onClick={() => setModal({ kind: "moneyPreferences" })}
                   >
                     <BadgeIcon name="Wallet" />

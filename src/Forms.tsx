@@ -722,8 +722,8 @@ export function FormSheet({
                 </div>
                 {!db.accounts.length && (
                   <div className="alert">
-                    Create an account from Accounts before recording a
-                    transaction.
+                    Add an account in Settings → Accounts & cash wallets before
+                    recording a transaction.
                   </div>
                 )}
                 {type !== "transfer" && (
@@ -802,7 +802,7 @@ export function FormSheet({
                 )}
                 <div className="form-two">
                   {field(
-                    type === "transfer" ? "From account" : "Account",
+                    type === "income" ? "Into account" : "From account",
                     <select
                       value={account}
                       onChange={(e) => setAccount(e.target.value)}
