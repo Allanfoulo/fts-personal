@@ -1428,6 +1428,16 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
                     </span>
                     <Icon name="ChevronRight" size={17} />
                   </button>
+                  {signedIn && signOut && (
+                    <button className="settings-row" onClick={signOut}>
+                      <BadgeIcon name="LogOut" />
+                      <span>
+                        <strong>Sign out & switch account</strong>
+                        <small>Use another email or username. Your workspace stays saved.</small>
+                      </span>
+                      <Icon name="ChevronRight" size={17} />
+                    </button>
+                  )}
                   <button
                     className="settings-row"
                     onClick={() => navigate("accounts")}
@@ -1644,7 +1654,6 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
                     <Icon name="Trash2" size={16} />
                     Clear all financial data
                   </button>
-                  {signedIn && <button className="button secondary full" onClick={signOut}>Sign out of Convex</button>}
                 </section>
               </div>
             </>
