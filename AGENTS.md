@@ -26,5 +26,7 @@ versions are recorded in `skills-lock.json`. Read the relevant `SKILL.md` before
 working on a feature. For Convex changes, start with `.agents/skills/convex/SKILL.md`
 and follow its routing guidance. For architecture changes, use
 `.agents/skills/clean-architecture-event-driven-expert/SKILL.md`.
+For frontend design work, use `.agents/skills/design-taste-frontend/SKILL.md`
+and `.agents/skills/impeccable/SKILL.md` where relevant.
 
 See `docs/AGENT_SKILLS.md` for the skill inventory and fresh-clone notes.

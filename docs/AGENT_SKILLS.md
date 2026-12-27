@@ -5,16 +5,17 @@ therefore includes the project-local skill instructions without a separate skill
 installation step. Read `AGENTS.md` first, then the `SKILL.md` for the work at hand.
 
 The local set contains the clean architecture and event-driven design expert,
-agentic prototype and product packet skills, and the Convex skill collection.
+agentic prototype and product packet skills, the Convex skill collection, and
+the two design skills used for the interface: `design-taste-frontend` and
+`impeccable`. Their scripts, references and asset libraries are included so
+their project-local paths work on another machine.
 `skills-lock.json` records the pinned source commit and content hashes for the
 installed Convex collection. Keep that file with the skill folders when updating
 them so another machine can reproduce the same guidance.
 
-The frontend was also developed with `design-taste-frontend` and `impeccable`
-from a user-level skill installation. Those global tools are not part of the
-project-local collection; their scripts and large asset libraries are not copied
-into this application repository. Install them separately if you want their
-design checks on another machine. The app builds and runs without them.
+The design skills were copied from user-level installations. Their installed
+versions are 2.5.1 (`design-taste-frontend`) and 4.13.8 (`impeccable`). The
+application builds and runs without invoking any skill.
 
 Skills are development instructions, not runtime dependencies. Run
 `corepack pnpm install --frozen-lockfile` after cloning to install the app's
