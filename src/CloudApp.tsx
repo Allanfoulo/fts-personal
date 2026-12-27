@@ -74,10 +74,12 @@ function AuthScreen() {
         {error && <div className="form-error" role="alert">{error}</div>}
         <button className="button primary full" disabled={pending}>{pending ? "Connecting…" : mode === "signIn" ? "Sign in" : "Create account"}</button>
       </form>
-      <button className="text-button" onClick={() => { setMode(mode === "signIn" ? "signUp" : "signIn"); setError(""); }}>
-        {mode === "signIn" ? "Create an account" : "Already have an account? Sign in"}
-      </button>
-      <button className="text-button" onClick={() => setMethod("email")}>Use email instead</button>
+      <div className="cloud-links">
+        <button className="text-button" onClick={() => { setMode(mode === "signIn" ? "signUp" : "signIn"); setError(""); }}>
+          {mode === "signIn" ? "Create an account" : "Already have an account? Sign in"}
+        </button>
+        <button className="text-button" onClick={() => setMethod("email")}>Use email instead</button>
+      </div>
     </div>
   </main>;
 }
