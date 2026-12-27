@@ -52,7 +52,7 @@ The unit suite covers monetary precision, transfers, CSV, recurring bills, curre
 ## Documentation
 
 - [Configuration and local development](docs/CONFIGURATION.md)
-- [Deployment guide](docs/DEPLOYMENT.md)
+- [Netlify and Convex deployment guide](docs/DEPLOYMENT.md)
 - [Security and data handling](docs/SECURITY.md)
 - [Architecture review](ARCHITECTURE.md)
 - [Agent skills and fresh-clone setup](docs/AGENT_SKILLS.md)

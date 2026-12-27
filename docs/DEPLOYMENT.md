@@ -1,6 +1,6 @@
 # Deployment guide
 
-This repository does not automatically deploy a frontend or a production Convex backend. The included GitHub Actions workflow checks the code without deployment credentials.
+Netlify builds and serves the frontend. The production Convex backend is deployed separately. The included GitHub Actions workflow checks the code without deployment credentials.
 
 ## 1. Prepare a production Convex deployment
 
@@ -8,15 +8,22 @@ Use a separate production deployment in the intended Convex project. Set `RESEND
 
 From a workstation linked to the correct project, run `corepack pnpm exec convex deploy` when ready to publish the backend. Confirm the target is production before running the command. The deployment must include Convex Auth, password, username, email and Resend components, plus the schema and functions in `convex/`.
 
-## 2. Build the frontend
+## 2. Connect Netlify
 
-Set `VITE_CONVEX_URL` to the production Convex cloud URL in the frontend host's build environment and run `corepack pnpm build`. Publish the generated `dist/` directory. Do not put Resend or OpenRouter keys in `VITE_` variables or in the frontend host.
+1. In Netlify, import `Allanfoulo/fts-personal` from GitHub. Leave the base directory empty so Netlify reads `netlify.toml` from the repository root.
+2. Set the **production** build environment variable `VITE_CONVEX_URL` to the production Convex cloud origin, for example `https://your-deployment.convex.cloud`. Do not use the development URL from `.env.local`. The Netlify build fails if this variable is missing or is not a public HTTPS URL.
+3. Deploy the site. `netlify.toml` runs `pnpm build` and publishes `dist/`. `.nvmrc` selects Node.js 24; `package.json` pins pnpm through Corepack. Netlify does not run `convex deploy`, so the backend must already be published.
+4. Set `SITE_URL` in the **production Convex deployment** to the exact Netlify HTTPS origin, such as `https://your-site.netlify.app` or your custom domain, without a trailing slash. Update it if the public domain changes. Redeploy the frontend after changing `VITE_CONVEX_URL`.
 
-The static host must return `index.html` for app routes, including `/validate-email`, `/reset-password` and `/confirm-email-change`. Keep `/sw.js`, `/manifest.webmanifest`, icons, fonts and hashed assets available at their root paths. Set `SITE_URL` to the exact public origin used by the browser; an email link opened on another origin cannot complete the same-browser challenge.
+Put `RESEND_API_KEY`, `SENDER_EMAIL`, optional `SENDER_NAME` and `OPENROUTER_API_KEY` only in the production Convex deployment. Do not put these keys in Netlify or any `VITE_` variable. This setup does not need a `CONVEX_DEPLOY_KEY` in Netlify. Configure deploy previews with an isolated Convex deployment if you enable them; avoid pointing untrusted preview builds at production data.
+
+The Netlify rewrite serves `index.html` for app routes, including `/validate-email`, `/reset-password` and `/confirm-email-change`, while existing static files such as `/sw.js`, `/manifest.webmanifest`, icons, fonts and hashed assets retain their own paths. Email links must open on the `SITE_URL` origin in the same browser that started the authentication challenge.
+
+To test the frontend build locally with a placeholder URL, run `VITE_CONVEX_URL=https://your-deployment.convex.cloud corepack pnpm build` in a POSIX shell, or set `$env:VITE_CONVEX_URL` before `corepack pnpm build` in PowerShell. A successful local build does not publish either service.
 
 ## 3. Verify before sharing
 
-1. Run `corepack pnpm build`, `corepack pnpm typecheck:convex` and `corepack pnpm test`.
+1. Run `corepack pnpm build`, `corepack pnpm typecheck:convex` and `corepack pnpm test` before deployment. Check the Netlify deploy log for a successful frontend build.
 2. Sign up with a new email address and open the validation link in the same browser.
 3. Sign out, sign in, request a password reset and open its link in the same browser.
 4. Change an email account's sign-in address and verify the new address in the same signed-in browser. Change a username account's login name using its current password.
