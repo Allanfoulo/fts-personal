@@ -1,0 +1,4 @@
+interface:
+  display_name: "Product Packet Researcher"
+  short_description: "Research product ideas and generate PRD-ready build packets."
+  default_prompt: "Use this skill to research a product idea and generate a complete PRD, positioning, architecture, data flow, demo data, Lovable prompt, and implementation readiness packet."

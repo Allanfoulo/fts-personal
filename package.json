@@ -8,7 +8,7 @@
     "dev": "vite --host 127.0.0.1 --port 5175",
     "build": "tsc -b && vite build",
     "convex:dev": "convex dev",
-    "typecheck:convex": "tsc -p tsconfig.convex.json --noEmit",
+    "typecheck:convex": "tsc -p convex/tsconfig.json --noEmit && tsc -p tsconfig.convex.json --noEmit",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --experimental-strip-types --test src/finance.test.ts src/domain/insightSummary.test.ts",
     "test:browser": "node scripts/check-app.mjs"

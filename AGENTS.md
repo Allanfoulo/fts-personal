@@ -18,3 +18,13 @@ work.
 
 <!-- To turn this off, run npx convex ai-files disable. -->
 <!-- END:convex-agent-rules -->
+
+## Project skills
+
+Project-local agent skills are committed under `.agents/skills/`; their source
+versions are recorded in `skills-lock.json`. Read the relevant `SKILL.md` before
+working on a feature. For Convex changes, start with `.agents/skills/convex/SKILL.md`
+and follow its routing guidance. For architecture changes, use
+`.agents/skills/clean-architecture-event-driven-expert/SKILL.md`.
+
+See `docs/AGENT_SKILLS.md` for the skill inventory and fresh-clone notes.

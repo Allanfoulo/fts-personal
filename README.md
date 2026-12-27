@@ -55,5 +55,6 @@ The unit suite covers monetary precision, transfers, CSV, recurring bills, curre
 - [Deployment guide](docs/DEPLOYMENT.md)
 - [Security and data handling](docs/SECURITY.md)
 - [Architecture review](ARCHITECTURE.md)
+- [Agent skills and fresh-clone setup](docs/AGENT_SKILLS.md)
 
 The project does not include a license yet. Contact the repository owner before reusing the code outside this project.

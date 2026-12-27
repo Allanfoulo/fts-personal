@@ -3,11 +3,9 @@ dist/
 dist-*/
 .pnpm-store/
 .taste-skill/
-.agents/
 .claude/
 .impeccable/
 convex/_generated/ai/
-skills-lock.json
 DESIGN.md
 VERIFICATION.md
 CLAUDE.md
