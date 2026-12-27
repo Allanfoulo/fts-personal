@@ -7,6 +7,7 @@ import {
   exportCSV,
   importCSV,
   minor,
+  money,
   nextDue,
   periodTransactions,
   recordBillPayment,
@@ -20,6 +21,10 @@ test("amount entry stores exact integer minor units", () => {
   assert.ok(Number.isNaN(minor("1.999")));
   assert.ok(Number.isNaN(minor("-10")));
   assert.ok(Number.isNaN(minor("Infinity")));
+});
+test("Lesotho loti uses M for positive and negative balances", () => {
+  assert.equal(money(125050, "LSL"), "M1,250.50");
+  assert.equal(money(-88000, "LSL"), "-M880.00");
 });
 test("transfers preserve combined balance and never affect income or spending", () => {
   const db = createDemo();

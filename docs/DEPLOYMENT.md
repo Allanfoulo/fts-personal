@@ -6,7 +6,7 @@ Netlify builds and serves the frontend. The production Convex backend is deploye
 
 Use a separate production deployment in the intended Convex project. Set `RESEND_API_KEY`, `SENDER_EMAIL`, `SITE_URL` and `OPENROUTER_API_KEY` on **production**, even if development already has them. `SITE_URL` must be the public HTTPS frontend origin. Verify the sender domain in Resend before enabling email sign-up.
 
-From a workstation linked to the correct project, run `corepack pnpm exec convex deploy` when ready to publish the backend. Confirm the target is production before running the command. The deployment must include Convex Auth, password, username, email and Resend components, plus the schema and functions in `convex/`.
+From a workstation linked to the correct project, run `corepack pnpm exec convex deploy` when ready to publish the backend. Confirm the target is production before running the command. The deployment must include Convex Auth, password, username, email, Resend and Agent components, plus the schema and functions in `convex/`.
 
 ## 2. Connect Netlify
 
@@ -14,6 +14,8 @@ From a workstation linked to the correct project, run `corepack pnpm exec convex
 2. Set the **production** build environment variable `VITE_CONVEX_URL` to the production Convex cloud origin, for example `https://your-deployment.convex.cloud`. Do not use the development URL from `.env.local`. The Netlify build fails if this variable is missing or is not a public HTTPS URL.
 3. Deploy the site. `netlify.toml` runs `pnpm build` and publishes `dist/`. `.nvmrc` selects Node.js 24; `package.json` pins pnpm through Corepack. Netlify does not run `convex deploy`, so the backend must already be published.
 4. Set `SITE_URL` in the **production Convex deployment** to the exact Netlify HTTPS origin, such as `https://your-site.netlify.app` or your custom domain, without a trailing slash. Update it if the public domain changes. Redeploy the frontend after changing `VITE_CONVEX_URL`.
+
+The Money assistant is available in local development. For production, first deploy the Agent component and assistant functions to production Convex, then set `VITE_ASSISTANT_ENABLED=true` in Netlify's production build environment and rebuild the frontend. This is a public feature flag, not a secret. Without it, the production UI keeps the assistant hidden until its backend is ready.
 
 Put `RESEND_API_KEY`, `SENDER_EMAIL`, optional `SENDER_NAME` and `OPENROUTER_API_KEY` only in the production Convex deployment. Do not put these keys in Netlify or any `VITE_` variable. This setup does not need a `CONVEX_DEPLOY_KEY` in Netlify. Configure deploy previews with an isolated Convex deployment if you enable them; avoid pointing untrusted preview builds at production data.
 

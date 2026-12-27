@@ -703,7 +703,7 @@ export function FormSheet({
                     {accountCurrency === "ZAR"
                       ? "R"
                       : accountCurrency === "LSL"
-                        ? "L"
+                        ? "M"
                         : accountCurrency === "GBP"
                           ? "£"
                           : accountCurrency === "EUR"

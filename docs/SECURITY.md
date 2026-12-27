@@ -18,6 +18,10 @@ CSV and JSON exports are unencrypted files. Store or share them with the same ca
 
 The optional insight action reads the authenticated workspace on the server. It sends OpenRouter only category names, trend flags, near-limit category names, a bill-due flag and a set of fixed statement choices. It does not send transaction descriptions, account names or exact amounts. The model returns a choice ID; the backend validates that ID and returns a server-written statement. Failed or unavailable model calls fall back to a calculated statement. A 30-second per-account limit restricts repeated calls.
 
+## Money assistant boundary
+
+The assistant sends the text the user types and prior conversation messages to OpenRouter for interpretation. Convex Agent stores the conversation in an authenticated thread. Stored account names, balances and budget figures are not included in the model request. Convex matches the model's hints to the user's own accounts and categories, validates the amount and date, and asks when an account is ambiguous. The model cannot write a transaction directly: the user reviews the draft and selects **Record transaction**. The privacy toggle disables assistant requests. Requests are limited to one per account every four seconds.
+
 ## Email links and offline cache
 
 Email validation and password reset links contain one-time codes. They must be opened in the same browser that started the challenge. The service worker excludes those URLs and any URL with a `code` query parameter from its cache, and clears its previous cache version on activation. Do not log, forward or paste reset links into support tickets.

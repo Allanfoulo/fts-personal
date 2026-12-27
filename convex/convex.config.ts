@@ -5,6 +5,7 @@ import authPassword from "@convex-dev/auth/components/password/convex.config.js"
 import authUsername from "@convex-dev/auth/components/username/convex.config.js";
 import authEmail from "@convex-dev/auth/components/email/convex.config.js";
 import resend from "@convex-dev/resend/convex.config.js";
+import agent from "@convex-dev/agent/convex.config.js";
 const app = defineApp({
   env: {
     RESEND_API_KEY: v.optional(v.string()),
@@ -19,4 +20,5 @@ app.use(authPassword);
 app.use(authUsername);
 app.use(authEmail);
 app.use(resend, {});
+app.use(agent);
 export default app;

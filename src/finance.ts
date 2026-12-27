@@ -5,15 +5,20 @@ export function money(
   decimals = true,
   locale = "en-GB",
 ) {
+  if (currency === "LSL") {
+    const value = new Intl.NumberFormat(locale, {
+      minimumFractionDigits: decimals ? 2 : 0,
+      maximumFractionDigits: decimals ? 2 : 0,
+    }).format(Math.abs(amount) / 100);
+    return `${amount < 0 ? "-" : ""}M${value}`;
+  }
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     currencyDisplay: "narrowSymbol",
     minimumFractionDigits: decimals ? 2 : 0,
     maximumFractionDigits: decimals ? 2 : 0,
-  })
-    .format(amount / 100)
-    .replace("LSL", "L");
+  }).format(amount / 100);
 }
 export function minor(value: string): number {
   if (!/^\d+(\.\d{0,2})?$/.test(value.trim())) return NaN;

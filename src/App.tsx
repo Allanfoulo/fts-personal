@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Bill, Database, Goal, Transaction } from "./data";
 import { isDatabase, LocalRepository } from "./data";
 import {
@@ -17,6 +17,7 @@ import {
 import { accountIcons, BadgeIcon, Empty, Icon, Progress } from "./ui";
 import { FormSheet, type Modal } from "./Forms";
 import { homeGreeting, profileDetails, profileFullName } from "./domain/profile";
+const AssistantChat = lazy(() => import("./AssistantChat"));
 
 const repository = new LocalRepository();
 const mainNav = [
@@ -29,6 +30,7 @@ const moreNav = [
   ["accounts", "Wallet", "Accounts"],
   ["goals", "Goal", "Savings goals"],
   ["bills", "CalendarDays", "Bills & subscriptions"],
+  ["assistant", "Sparkles", "Money assistant"],
 ];
 const titles: Record<string, string> = {
   home: "Overview",
@@ -38,6 +40,7 @@ const titles: Record<string, string> = {
   accounts: "Accounts",
   goals: "Savings goals",
   bills: "Bills & subscriptions",
+  assistant: "Money assistant",
   settings: "Settings",
 };
 const monthLabel = (month: string) =>
@@ -56,6 +59,7 @@ export function download(content: string, name: string, type: string) {
 const today = new Date().toLocaleDateString("en-CA");
 
 export default function App({ initialData, persist, signedIn, signOut, accountSettings, aiInsight }: { initialData?: Database; persist?: (data: Database) => Promise<void>; signedIn?: boolean; signOut?: () => void; accountSettings?: ReactNode; aiInsight?: (privacy: boolean) => ReactNode }) {
+  const assistantAvailable = Boolean(signedIn && (import.meta.env.DEV || import.meta.env.VITE_ASSISTANT_ENABLED === "true"));
   const [db, setDb] = useState<Database>(() => initialData ?? repository.load());
   const previousData = useRef(db);
   const [page, setPage] = useState("home");
@@ -386,7 +390,7 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
         <div className="nav-divider" />
         <div className="workspace-label">YOUR MONEY</div>
         <nav aria-label="Money tools">
-          {moreNav.map(([key, icon, label]) => (
+          {moreNav.filter(([key]) => key !== "assistant" || assistantAvailable).map(([key, icon, label]) => (
             <button
               key={key}
               className={`nav-item ${page === key ? "active" : ""}`}
@@ -469,6 +473,13 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
             >
               <Icon name={db.preferences.privacy ? "EyeOff" : "Eye"} />
             </button>
+            {assistantAvailable && <button
+              className="icon-button"
+              aria-label="Open money assistant"
+              onClick={() => navigate("assistant")}
+            >
+              <Icon name="Sparkles" />
+            </button>}
             <button
               className="icon-button"
               aria-label="Open settings"
@@ -517,6 +528,7 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
                       accounts: "All your balances, in one place.",
                       goals: "Small steps. Something worth saving for.",
                       bills: "A little planning for what’s coming up.",
+                      assistant: "Say what happened. Review the entry before it’s recorded.",
                       settings: "Make this space your own.",
                     } as Record<string, string>
                   )[page]
@@ -547,7 +559,7 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
                   />
                 </label>
               )}
-              {page !== "settings" && (
+              {page !== "settings" && page !== "assistant" && (
                 <button
                   className="button primary desktop-add"
                   onClick={() =>
@@ -1412,6 +1424,7 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
               </div>
             </>
           )}
+          {page === "assistant" && assistantAvailable && <Suspense fallback={<div className="panel assistant-panel" role="status">Opening your assistant…</div>}><AssistantChat db={db} update={update} /></Suspense>}
           {page === "settings" && (
             <>
               <div className="settings-grid">

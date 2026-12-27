@@ -9,6 +9,8 @@
  */
 
 import type * as account from "../account.js";
+import type * as assistant from "../assistant.js";
+import type * as assistantAction from "../assistantAction.js";
 import type * as auth from "../auth.js";
 import type * as currentUser from "../currentUser.js";
 import type * as insightData from "../insightData.js";
@@ -24,6 +26,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   account: typeof account;
+  assistant: typeof assistant;
+  assistantAction: typeof assistantAction;
   auth: typeof auth;
   currentUser: typeof currentUser;
   insightData: typeof insightData;
@@ -64,4 +68,5 @@ export declare const components: {
   authUsername: import("@convex-dev/auth/components/username/_generated/component.js").ComponentApi<"authUsername">;
   authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
   resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
+  agent: import("@convex-dev/agent/_generated/component.js").ComponentApi<"agent">;
 };
