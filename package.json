@@ -6,12 +6,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5175",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/build-sw.mjs",
     "convex:dev": "convex dev",
     "typecheck:convex": "tsc -p convex/tsconfig.json --noEmit && tsc -p tsconfig.convex.json --noEmit",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --experimental-strip-types --test src/finance.test.ts src/domain/insightSummary.test.ts src/domain/profile.test.ts src/domain/assistantTransaction.test.ts",
-    "test:browser": "node scripts/check-app.mjs"
+    "test": "node --experimental-strip-types --test src/finance.test.ts src/domain/insightSummary.test.ts src/domain/profile.test.ts src/domain/assistantTransaction.test.ts src/offlineWorkspace.test.ts",
+    "test:browser": "node scripts/check-app.mjs",
+    "test:offline": "node --experimental-strip-types scripts/check-offline.mjs"
   },
   "dependencies": {
     "@convex-dev/agent": "^0.7.14",

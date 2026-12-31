@@ -58,8 +58,8 @@ export function download(content: string, name: string, type: string) {
 }
 const today = new Date().toLocaleDateString("en-CA");
 
-export default function App({ initialData, persist, signedIn, signOut, accountSettings, aiInsight }: { initialData?: Database; persist?: (data: Database) => Promise<void>; signedIn?: boolean; signOut?: () => void; accountSettings?: ReactNode; aiInsight?: (privacy: boolean) => ReactNode }) {
-  const assistantAvailable = Boolean(signedIn && (import.meta.env.DEV || import.meta.env.VITE_ASSISTANT_ENABLED === "true"));
+export default function App({ initialData, persist, signedIn, signOut, accountSettings, aiInsight, offlineSession, syncNotice, onExportPending }: { initialData?: Database; persist?: (data: Database, previous: Database) => Promise<void>; signedIn?: boolean; signOut?: () => void; accountSettings?: ReactNode; aiInsight?: (privacy: boolean) => ReactNode; offlineSession?: boolean; syncNotice?: string; onExportPending?: () => void }) {
+  const assistantAvailable = Boolean(signedIn && !offlineSession && (import.meta.env.DEV || import.meta.env.VITE_ASSISTANT_ENABLED === "true"));
   const [db, setDb] = useState<Database>(() => initialData ?? repository.load());
   const previousData = useRef(db);
   const [page, setPage] = useState("home");
@@ -77,9 +77,10 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
   const backupRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (previousData.current === db) return;
+    const previous = previousData.current;
     previousData.current = db;
     if (persist) {
-      persist(db).then(() => setStorageError("")).catch((error) => setStorageError((error as Error).message));
+      persist(db, previous).then(() => setStorageError("")).catch((error) => setStorageError((error as Error).message));
       return;
     }
     try {
@@ -497,6 +498,7 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
           </div>
         </header>
         <main id="main" tabIndex={-1}>
+          {syncNotice && <div className="sync-notice" role="status"><span>{syncNotice}</span>{onExportPending && <button className="text-button" onClick={onExportPending}>Export backup</button>}</div>}
           {storageError && (
             <div className="alert" role="alert">
               {storageError}
@@ -1640,7 +1642,7 @@ export default function App({ initialData, persist, signedIn, signOut, accountSe
                   <p className="settings-copy">
                     {db.preferences.demo
                       ? "You’re using fictional demonstration data. Start fresh whenever you’re ready."
-                      : signedIn ? "Your records are saved to your Convex workspace." : "This is your personal workspace. Your records are stored locally in this browser."}
+                      : offlineSession ? "You're using this device's offline copy. Changes will sync when you reconnect." : signedIn ? "Your records are saved to your Convex workspace." : "This is your personal workspace. Your records are stored locally in this browser."}
                   </p>
                   <button
                     className="button secondary full"

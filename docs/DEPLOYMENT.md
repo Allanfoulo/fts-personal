@@ -25,7 +25,7 @@ To test the frontend build locally with a placeholder URL, run `VITE_CONVEX_URL=
 
 ## 3. Verify before sharing
 
-1. Run `corepack pnpm build`, `corepack pnpm typecheck:convex` and `corepack pnpm test` before deployment. Check the Netlify deploy log for a successful frontend build.
+1. Run `corepack pnpm build`, `corepack pnpm typecheck:convex`, `corepack pnpm test` and `corepack pnpm test:offline` before deployment. Check the Netlify deploy log for a successful frontend build and generated `dist/sw.js`.
 2. Sign up with a new email address and open the validation link in the same browser.
 3. Sign out, sign in, request a password reset and open its link in the same browser.
 4. Change an email account's sign-in address and verify the new address in the same signed-in browser. Change a username account's login name using its current password.
@@ -34,6 +34,7 @@ To test the frontend build locally with a placeholder URL, run `VITE_CONVEX_URL=
 7. Try Money Map → Generate insight and confirm whether it is labelled AI-selected or calculated fallback.
 8. Check that a different account cannot read or alter the first account's workspace.
 9. Confirm the deployed service worker does not cache email links containing `code`.
+10. Sign in and load a workspace, then turn off network access and reload. Record a change, reload again while offline, and confirm it remains. Reconnect and confirm the banner clears after Convex sync.
 
 ## Current scaling limit
 

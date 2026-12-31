@@ -1,64 +1,31 @@
-const CACHE = "fts-personal-v2";
-self.addEventListener("install", (event) => {
-  self.skipWaiting();
-  event.waitUntil(
-    (async () => {
-      const html = await (await fetch("/")).text();
-      const assets = [
-        ...html.matchAll(/(?:src|href)="(\/assets\/[^\"]+)"/g),
-      ].map((match) => match[1]);
-      const cache = await caches.open(CACHE);
-      await cache.addAll([
-        ...new Set([
-          "/",
-          "/icon.svg",
-          "/manifest.webmanifest",
-          "/fonts/Inter-Regular.woff2",
-          "/fonts/Inter-SemiBold.woff2",
-          "/fonts/Inter-Bold.woff2",
-          ...assets,
-        ]),
-      ]);
-    })(),
-  );
+// The production build replaces these placeholders with every generated asset.
+const CACHE = "__CACHE_VERSION__";
+const PRECACHE = __PRECACHE__;
+
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
-self.addEventListener("activate", (event) =>
+
+self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+    for (const key of await caches.keys()) {
+      if (key.startsWith("fts-personal-") && key !== CACHE) await caches.delete(key);
+    }
     await self.clients.claim();
-  })()),
-);
-self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  if (
-    event.request.method !== "GET" ||
-    url.origin !== self.location.origin
-  )
+  })());
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (url.searchParams.has("code") || ["/validate-email", "/reset-password", "/confirm-email-change"].includes(url.pathname)) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request).catch(async () => (await caches.match("/")) || Response.error()));
     return;
-  const sensitive = url.searchParams.has("code") || ["/validate-email", "/reset-password", "/confirm-email-change"].includes(url.pathname);
-  event.respondWith(
-    fetch(event.request)
-      .then(async (response) => {
-        if (response.ok && !sensitive) {
-          const copy = response.clone();
-          try {
-            const cache = await caches.open(CACHE);
-            await cache.put(event.request, copy);
-          } catch {}
-        }
-        return response;
-      })
-      .catch(() =>
-        sensitive ? caches.match("/") :
-        caches
-          .match(event.request)
-          .then(
-            (cached) =>
-              cached ||
-              (event.request.mode === "navigate"
-                ? caches.match("/")
-                : Response.error()),
-          ),
-      ),
-  );
+  }
+  if (PRECACHE.includes(url.pathname)) {
+    event.respondWith(caches.match(url.pathname).then(cached => cached || fetch(request)));
+  }
 });

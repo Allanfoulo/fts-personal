@@ -12,7 +12,7 @@ Personal first name, surname and preferred greeting name are optional fields in 
 
 ## 3. Use cases
 
-The UI records, edits and removes transactions; manages budgets, accounts, goals and bills; imports or exports data; and changes preferences. `convex/workspace.ts` accepts a complete validated workspace only for the signed-in owner and only at the expected revision. `src/CloudApp.tsx` handles loading, authentication and queued writes. The existing app handles local edits and calculations.
+The UI records, edits and removes transactions; manages budgets, accounts, goals and bills; imports or exports data; and changes preferences. `convex/workspace.ts` accepts a complete validated workspace only for the signed-in owner and only at the expected revision. `src/CloudApp.tsx` handles authentication, local-first save and revision-checked replay. `src/offlineWorkspace.ts` owns the account-specific browser snapshot and pending status. The existing app handles local edits and calculations.
 
 ## 4. Events
 
@@ -24,7 +24,7 @@ Resend owns its durable email queue. The one-shot insight request is a user-trig
 
 ## 6. Coupling analysis
 
-- Operational: cloud mode needs Convex availability. The app exposes save errors; local mode remains available when no deployment is configured.
+- Operational: the service worker loads the built UI offline and the last signed-in workspace remains editable from an account-specific local copy. Convex is needed for sign-in, sync, email and AI.
 - Developmental: the browser and backend share `src/domain/database.ts`, so a contract change is explicit and typechecked in both places.
 - Semantic: transfer, income, expense and integer minor units have one definition in the domain model and calculation functions.
 - Functional: the same `isDatabase` validator checks imports and cloud writes.
@@ -56,6 +56,8 @@ Completed: moved the data contract and validator into a pure domain module, kept
 - `src/domain/database.ts`: framework-independent workspace contract and validation.
 - `src/finance.ts`: financial calculations.
 - `src/data.ts`: demonstration seed and browser storage adapter.
+- `src/offlineWorkspace.ts`: account-scoped offline snapshot and pending write adapter.
+- `public/sw.js`, `scripts/build-sw.mjs`: generated app-shell cache for production builds.
 - `src/App.tsx`, `src/CloudApp.tsx`: user interface and cloud client adapter.
 - `convex/auth.ts`, `convex/users.ts`: Convex Auth.
 - `convex/workspace.ts`, `convex/schema.ts`: owner-scoped persistence.
@@ -64,7 +66,7 @@ Completed: moved the data contract and validator into a pure domain module, kept
 
 ## 11. Testing strategy
 
-Finance tests exercise money precision, transfers, budgets, CSV and bill idempotency. Insight tests check currency isolation and that private transaction details and amounts are excluded from the model facts. Backend typecheck covers the Convex function contract. Live email verification, password recovery, model selection and cross-user read/write denial should be checked against the dev deployment before production use. A further test should cover simultaneous edits and the visible conflict state.
+Finance tests exercise money precision, transfers, budgets, CSV and bill idempotency. Insight tests check currency isolation and that private transaction details and amounts are excluded from the model facts. Offline storage tests check account isolation, pending writes and stale snapshot protection; the browser check reloads and edits with network emulation disabled. Backend typecheck covers the Convex function contract. Live email verification, password recovery, model selection, cross-user read/write denial and reconnect sync should be checked against the dev deployment before production use. A further test should cover simultaneous edits and the visible conflict state.
 
 ## 12. Final recommendation
 

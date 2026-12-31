@@ -34,6 +34,12 @@ The Convex CLI links a development deployment, deploys the backend and writes `.
 
 Username/password accounts remain supported and can change their username after confirming the current password. Email/password accounts use Resend for address validation, verified email changes and password recovery. Email recovery applies only to email accounts. The two methods create separate accounts; use JSON backup and restore to move a workspace between them.
 
+## Offline use
+
+Open the deployed app while connected and sign in once on each device. The production build installs a service worker that saves the app shell, including its screens, styles, fonts and icons. After the workspace loads, an account-specific copy is kept on that device. You can reopen the app offline and add or edit transactions, accounts, budgets, goals, bills and profile details. A banner shows when changes are stored locally, syncing or need attention. Pending changes sync to Convex after reconnecting and signing in to the same account.
+
+Sign-in, sign-out, email/password changes, AI insights and the money assistant need a connection. If another device changed the same workspace while this one was offline, the app preserves the local copy and offers a JSON backup instead of overwriting either version. Browser data clearing removes the offline copy. The local copy is stored in browser storage without encryption; use a trusted device and its screen lock. Signing out while connected hides the active offline copy from the app. Offline service workers run in production builds and `pnpm preview`, not the Vite development server.
+
 ## Financial rules
 
 Money is stored in integer minor units. Balances include opening balances and signed transactions; income and spending come from transaction records. Transfers change account balances without counting as income or expenditure. Totals, budgets and charts only include the selected currency. There is no automatic currency conversion or bank connection.
@@ -46,9 +52,10 @@ The example workspace contains fictional Southern African data with 38 transacti
 corepack pnpm build
 corepack pnpm typecheck:convex
 corepack pnpm test
+corepack pnpm test:offline
 ```
 
-The unit suite covers monetary precision, transfers, CSV, recurring bills, currency isolation and the data sent to the insight model. `test:browser` is a legacy local-mode browser suite that requires headless Chrome; it is not part of CI for authenticated Convex flows.
+The unit suite covers monetary precision, transfers, CSV, recurring bills, currency isolation, the data sent to the insight model and offline copy isolation. `test:offline` needs headless Chrome or Edge and checks a disconnected reload plus a persisted edit. `test:browser` is a legacy local-mode browser suite; it is not part of CI for authenticated Convex flows.
 
 ## Documentation
 

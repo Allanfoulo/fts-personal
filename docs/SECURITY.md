@@ -26,6 +26,10 @@ The assistant sends the text the user types and prior conversation messages to O
 
 Email validation and password reset links contain one-time codes. They must be opened in the same browser that started the challenge. The service worker excludes those URLs and any URL with a `code` query parameter from its cache, and clears its previous cache version on activation. Do not log, forward or paste reset links into support tickets.
 
+The offline workspace is an account-specific browser local-storage snapshot, separate from the local-only demonstration key. It is stored unencrypted on the device, as is the active-account pointer. Online sign-out removes that pointer so the app will not open the prior account offline; the snapshot remains for that account's next sign-in and pending sync. Browser profiles, extensions, device users and anyone with local storage access may still read it. Use a trusted, locked device and clear site data when retiring it. Clearing site data before pending changes sync permanently removes those changes unless a JSON backup exists. The service worker caches only static app files, not financial records or authentication links.
+
+Offline changes use the last known server revision. On reconnect, Convex accepts the snapshot only when that revision still matches. A conflict preserves the device copy and exposes a JSON backup action; it does not merge records automatically. Password, email, AI and assistant actions require a connection.
+
 ## Known limits
 
 The snapshot backend supports one user per workspace and has no household sharing or bank ingestion. It has a 900,000-character write limit and can surface save conflicts during simultaneous editing. The app has no independent audit log or financial advice engine. Review the [deployment guide](DEPLOYMENT.md) before publishing a production instance.
